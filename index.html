@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gavisms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luxurious+Roman&family=Martian+Mono:wght@400;600&family=Xanh+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe6dd;--ink:#2a1a14;--gold:#f1c56b;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1416;--ink:#f3e3d6}}
+:root[data-theme="dark"]{--bg:#1a1416;--ink:#f3e3d6}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Xanh Mono",ui-monospace,Menlo,monospace;overflow-x:hidden}
+body{display:grid;place-items:center}
+main{padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.scene{perspective:1400px;display:inline-block}
+.book{position:relative;width:min(76vw,320px);aspect-ratio:3/4.2;transition:transform .9s ease}
+.book.open{transform:translateX(24%)}
+.inside,.cover{position:absolute;inset:0;border-radius:4px 12px 12px 4px}
+.inside{background:#fbf3e4;color:#2a1a14;padding:24px 22px;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:left;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.book:not(.open) .inside{pointer-events:none}
+.inside h2{font:400 2.1rem/1 "Luxurious Roman",Georgia,serif;margin:0}
+.inside .fine{margin:0;font-family:"Xanh Mono",ui-monospace,monospace;font-style:italic;font-size:1rem;opacity:.75}
+.btn{align-self:flex-start;background:#8a2433;color:#fbf3e4;padding:.85rem 1.3rem;border-radius:999px;text-decoration:none;font:600 .85rem "Martian Mono",ui-monospace,monospace;min-height:44px;display:inline-flex;align-items:center;border:2px solid #8a2433}
+.btn.alt{background:transparent;color:#8a2433}
+.btn:focus-visible,.cover:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.cover{border:0;padding:0;cursor:pointer;transform-origin:left center;background:linear-gradient(135deg,#8a2433,#5a1320);color:var(--gold);transition:transform .9s ease,opacity .3s ease .6s;backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 6px 0 10px rgba(0,0,0,.35)}
+.book.open .cover{transform:rotateY(-170deg);opacity:0}
+.frame{position:absolute;inset:14px;border:2px solid rgba(241,197,107,.55);display:flex;flex-direction:column;align-items:center;padding:18px 14px 20px}
+.mid{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:16px}
+.cover h1{font:400 clamp(2.6rem,12vw,3.4rem)/1 "Luxurious Roman",Georgia,serif;margin:0}
+.cover .sub{font-family:"Xanh Mono",ui-monospace,monospace;font-style:italic;font-weight:700;font-size:.95rem;line-height:1.3;margin:0;text-wrap:balance}
+.cover .by{font:400 1.3rem "Xanh Mono",ui-monospace,monospace;letter-spacing:.3em;margin:0 0 0 .3em}
+.rule{width:56px;height:2px;background:var(--gold);opacity:.7}
+.hint{margin-top:22px;font:400 1rem "Xanh Mono",ui-monospace,monospace;opacity:.65}
+.book.open+.hint{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.book,.cover{transition:none}}
+</style></head>
+<body>
+<main>
+  <div class="scene">
+    <div class="book" id="book">
+      <div class="inside">
+        <h2>Gavisms</h2>
+        <p class="fine">100 quotes. Free.</p>
+        <a class="btn" href="feed.html">Start reading →</a>
+        <a class="btn alt" href="faq.html">FAQ</a>
+      </div>
+      <button class="cover" id="cover" aria-label="Open the book">
+        <div class="frame">
+          <div class="mid">
+            <div class="rule"></div>
+            <h1>Gavisms</h1>
+            <div class="rule"></div>
+            <p class="sub">A Study of Mundane Inconveniences</p>
+          </div>
+          <p class="by">Gav</p>
+        </div>
+      </button>
+    </div>
+    <p class="hint">Tap the cover to open</p>
+  </div>
+</main>
+<script>
+document.getElementById("cover").addEventListener("click",function(){
+  document.getElementById("book").classList.add("open");
+});
+</script>
+</body></html>
