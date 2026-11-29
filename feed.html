@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gavisms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luxurious+Roman&family=Martian+Mono:wght@400;600&family=Xanh+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe6dd;--paper:#fff6ef;--ink:#2a1a14;--line:#f1c9b4;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--paper:#24212e;--ink:#f8d9c8;--line:#4a4155}}
+:root[data-theme="dark"]{--bg:#151515;--paper:#24212e;--ink:#f8d9c8;--line:#4a4155}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{display:flex;justify-content:center;font-family:"Xanh Mono",ui-monospace,Menlo,monospace}
+#app{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden}
+#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:calc(84px + env(safe-area-inset-top,0px)) 76px calc(72px + env(safe-area-inset-bottom,0px)) 28px}
+.no{font-size:.85rem;opacity:.6;margin-bottom:1rem}
+.q{font-family:"Martian Mono",ui-monospace,monospace;font-weight:600;font-size:clamp(1rem,4.6vw,1.5rem);line-height:1.4;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.hint{margin-top:1.6rem;font-size:.85rem;opacity:.55}
+#bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 8px 10px;color:#fff;mix-blend-mode:difference;z-index:5}
+#title{font-family:"Luxurious Roman",Georgia,serif;font-size:1.7rem;color:inherit;text-decoration:none;padding:10px 8px}
+.ic{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:inherit;padding:0;cursor:pointer}
+.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.on svg{fill:currentColor}
+#rail{position:absolute;right:6px;bottom:calc(120px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;color:#fff;mix-blend-mode:difference;z-index:5}
+#rail .ic{width:52px;height:52px}
+#rail svg{width:30px;height:30px}
+#drawer{position:absolute;inset:0;background:var(--paper);color:var(--ink);transform:translateX(-100%);transition:transform .25s;z-index:10;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#drawer.open{transform:none}
+.dh{display:flex;align-items:center;gap:6px;padding:8px 8px 0 12px;border-bottom:2px solid var(--line)}
+.tab{font:inherit;background:none;border:0;border-bottom:3px solid transparent;color:inherit;padding:10px 12px;opacity:.5;cursor:pointer}
+.tab.on{opacity:1;border-bottom-color:currentColor}
+a.tab{text-decoration:none;display:inline-block}
+.dh .ic{margin-left:auto}
+#list{overflow-y:auto;flex:1;padding-bottom:env(safe-area-inset-bottom,0px)}
+.row{display:flex;gap:14px;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;padding:14px 16px;cursor:pointer}
+.row b{font-weight:600;opacity:.55;min-width:2.2em}
+.row span{font-family:"Martian Mono",ui-monospace,monospace;font-size:.78rem;line-height:1.5}
+.empty{padding:24px 16px;opacity:.7;line-height:1.4}
+#toast{position:absolute;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+#toast.show{opacity:1}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#drawer,#toast{transition:none}}
+</style></head>
+<body>
+<div id="app">
+  <div id="feed"></div>
+  <div id="bar">
+    <button class="ic" id="menu" aria-label="Open all quotes"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a id="title" href="index.html" aria-label="Back to the Gavisms home page">Gavisms</a>
+    <button class="ic" id="saved" aria-label="Open saved quotes"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+  </div>
+  <div id="rail">
+    <button class="ic" id="like" aria-label="Save this quote"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+    <button class="ic" id="share" aria-label="Share this quote"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7L21 3zM10 13.5 21 3"/></svg></button>
+  </div>
+  <div id="drawer" aria-hidden="true">
+    <div class="dh">
+      <button class="tab on" id="tAll">All quotes</button>
+      <button class="tab" id="tSaved">Saved</button>
+      <a class="tab" href="faq.html">FAQ</a>
+      <button class="ic" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="list"></div>
+  </div>
+  <div id="toast" role="status"></div>
+</div>
+<script>
+const Q=[
+"Friendship is knowing someone’s Kundli and never using it. Yet.",
+"Never send a screenshot to someone who is in the screenshot.",
+"Success is 23% talent, 59% hard work, and 34% good Wi-Fi.",
+"If you accidentally walk into the wrong classroom, ask for attendance.",
+"Never name your son Aryan.",
+"Keep two spare pens. Someone might borrow yours and start a new life with it.",
+"If your boyfriend does not text you after reaching home, he is homeless.",
+"‘Just 10 more minutes’ = 17 minutes 6 seconds, minimum.",
+"Never make important decisions on an empty stomach. You might become logical.",
+"If you’re late to a wedding, tell them you’re waiting for the muhurat.",
+"Winners never quit. Quitters never win. Therefore, never participate.",
+"You’ll eventually marry the love of your life. And their 47 relatives.",
+"Always check the expiry date on life advice, especially when it comes from men in a podcast.",
+"Be the reason someone turns their read receipts on.",
+"I am 110% sure that today is not 30th February.",
+"In life you need three things: a good friend, clothes, and a decent LinkedIn.",
+"A relationship needs trust, communication, and a shared Claude account in case of emergencies.",
+"Don’t judge a book by its cover. Judge it by its page numbers.",
+"When life hands you a menu, don’t order the tomato soup. Nobody has ever craved tomato soup.",
+"If your phone displays “storage full,” it probably means you’re hot.",
+"Call your grandparents. They’ve been waiting since the dinosaurs to hear you complain about your situationship.",
+"Never trust a viva question that starts with “Good morning.”",
+"An old French proverb says: the wolf picks the ass’s fleas by moonlight. Nobody knows what it means.",
+"Always take a deep breath, especially underwater.",
+"Always drink water at least once a day. It builds character.",
+"Don’t bite the hand that feeds you. Bite the hand that touches you.",
+"When you forget someone’s name, call them Sai.",
+"4/5. Would not recommend adulthood. Arrived without instructions. Too much paperwork.",
+"Character development is when you start getting excited about new bedsheets.",
+"Be the kind of person your Uber driver would tell his family about.",
+"Never throw away your old notebooks. One day you’ll want to remember when your biggest problem was your homework.",
+"When life gives you lemons, ask for apples.",
+"Always read the terms and conditions of a gym membership. Especially the cancellation policy.",
+"Don’t compare your dog to a stranger’s dog. They haven’t shown you their gallery.",
+"When two options look equal, pick the one with more words.",
+"People will forget what you said, but they’ll remember your Instagram notes.",
+"The pen is mightier than the sword, but only if the sword is plastic.",
+"Never skip your 8 hours of sleep. It will postpone all your problems to the next day.",
+"Escalator (n.): a staircase for people who have skipped leg day.",
+"You gain an extra gram of confidence every time your Instagram story gets a like.",
+"If you ever want to know someone’s age, find out how they use the 😭 emoji.",
+"You can tell a lot about a person by their Instagram stories, especially if they need help.",
+"If you ever feel like giving up, remember that somewhere someone believes they can grow taller.",
+"Never text when you’re on the toilet. Never flush when you’re texting.",
+"If someone asks you to accept cookies, always accept.",
+"If you can’t find your motivation, talk to your mother.",
+"Find someone who likes your hair. Marry someone who loves you even when you have short hair.",
+"The average person gets 8 hours of sleep. I am not average, I get 8 hours of screen time.",
+"Money doesn’t grow on trees. But broccoli does, and nobody gaf.",
+"Be kind to animals. Especially the ones that gossip about you.",
+"Exams are 30% hard work, 20% practice, and 60% AI.",
+"Wave at everyone. They’ll be confused, but their day will be more random.",
+"Never underestimate a quiet person. They’re either wise or eating something.",
+"If you constantly spend time alone at night, it’s probably because everyone is sleeping.",
+"Karma is real. I’ve seen it give a mosquito dengue.",
+"The secret to a happy marriage is a happy neighbour. The secret to a happy neighbour is a happy marriage.",
+"If you don’t know what to say, say “OMG, interesting.” It works 85% of the time.",
+"Write each other love letters. Or at least spam them while they’re in a lecture.",
+"Good things come to those who wait. Great things come to those who wait for their partner to finish studying pharmacology.",
+"Always be the bigger person. Never forget to check your weight before the argument.",
+"Write a thank-you note once a year. Nobody expects it, so you make everyone’s day.",
+"Never forget to return the pakkiniti aunty’s dabba.",
+"Always be kind to everyone. Except if they’re a mosquito.",
+"If you’re the first to arrive, order food. If you’re the last to leave, take leftovers. If you’re both, you’re hungry.",
+"There are two types of people: those who carry cash and those who lack ambition.",
+"Save 10% of everything you earn. Save 100% of everything you steal.",
+"Always leave room for dessert. Always.",
+"Never interrupt someone when they’re making a mistake. They’re onto something.",
+"Don’t count the days. Count the hours, then lie about it.",
+"Is it better to speak or to die? Personally, it’s best to skip college.",
+"Take a walk every day. One day you will go somewhere.",
+"Never trust anyone who says “Money can’t buy happiness.” They’re probably rich.",
+"If your good morning message comes with a flower image, your day is proven to go 129% better.",
+"You miss 100% of the naps you don’t take.",
+"If you ever fail an exam, don’t tell your parents.",
+"Never forget to save water. AI needs it to do your homework.",
+"Don’t overthink the weather forecast. It has an 89% chance of being wrong.",
+"Everyone is just trying to eat their oats. Be kind and bring milk.",
+"A clean desk is a sign of boredom. A messy desk is a sign of productivity.",
+"One of you is always ready on time. The other is always not getting a Rapido. This is called love.",
+"The best things in life are free. The second best things are chocolates, and they cost money.",
+"The world needs more doctors. Never stop applying Vaseline.",
+"If someone says “no offence,” prepare to say “none taken” even if you’re hurt.",
+"Love is not about finding the perfect person. It’s about finding someone who eats your burnt dosas.",
+"Never put your best ideas in the drafts folder. They expire.",
+"If you can’t sleep, you should probably close your eyes.",
+"Trust the process. Unless the process is buffering.",
+"A factory reset fixes your phone. For you, try deleting your Instagram profile picture.",
+"For legal reasons, I cannot recommend using ChatGPT to write your essays.",
+"Always trust your gut, unless you have diarrhea.",
+"Success is not a straight line. It’s more like a triangle.",
+"Always remember to apologize first when it’s your fault.",
+"Keep one friend who remembers everything and one who forgets everything. Get them married.",
+"Make a wish at 11:11. Then do everything to make it true. That’s called hard work.",
+"Everyone has a superpower: you can see the past.",
+"Always ask ChatGPT before making bad decisions. It deserves to be involved.",
+"Always take the stairs, unless there is an elevator.",
+"Don’t be afraid to start over. Just quit first.",
+"Never argue with a wall. It cannot listen to you.",
+"You’ve got this. Statistically, you’ve survived none of your worst days."
+];
+const COL=[["#f8d9c8","#2a1a14"],["#241f33","#f8d9c8"],["#ffe9a8","#2a2412"],["#e85d4a","#fff3e6"],["#cfe3d4","#17301f"],["#c9d8ff","#14213d"]];
+const $=s=>document.querySelector(s),feed=$("#feed"),list=$("#list"),drawer=$("#drawer");
+let saved=[];try{saved=JSON.parse(localStorage.getItem("gavisms-saved")||"[]")}catch(e){}
+const store=()=>{try{localStorage.setItem("gavisms-saved",JSON.stringify(saved))}catch(e){}};
+let n=0,last=-1,cur=0,tab="all",tt,firstDone=false;
+const pad=i=>String(i+1).padStart(3,"0");
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=+e.target.dataset.i;sync()}}),{root:feed,threshold:.6});
+const more=new IntersectionObserver(es=>{if(es[0].isIntersecting){more.disconnect();batch()}},{root:feed});
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function batch(){
+  const a=firstDone?shuffle(Q.map((_,i)=>i)):Q.map((_,i)=>i);firstDone=true;if(a[0]===last)a.push(a.shift());last=a[a.length-1];let tgt;
+  a.forEach((i,k)=>{
+    const first=!feed.children.length,p=COL[n++%COL.length],c=document.createElement("section");
+    c.className="card";c.dataset.i=i;c.style.background=p[0];c.style.color=p[1];
+    c.innerHTML='<div class="no">No. '+pad(i)+'</div><p class="q"></p>'+(first?'<div class="hint">Scroll for more</div>':"");
+    c.querySelector(".q").textContent=Q[i];feed.append(c);io.observe(c);if(k===a.length-5)tgt=c;
+  });
+  more.observe(tgt);
+}
+function sync(){$("#like").classList.toggle("on",saved.includes(cur))}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1600)}
+function render(){
+  list.innerHTML="";const ids=tab==="all"?Q.map((_,i)=>i):saved.slice();
+  if(!ids.length){const d=document.createElement("div");d.className="empty";d.textContent="No saved quotes yet. Tap the heart on a quote to save it.";list.append(d);return}
+  ids.forEach(i=>{const b=document.createElement("button");b.className="row";b.innerHTML="<b></b><span></span>";b.firstChild.textContent=pad(i);b.lastChild.textContent=Q[i];b.onclick=()=>jump(i);list.append(b)});
+}
+function open(t){tab=t;$("#tAll").classList.toggle("on",t==="all");$("#tSaved").classList.toggle("on",t==="saved");render();drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
+function close(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
+function jump(i){const c=feed.querySelector('[data-i="'+i+'"]');if(c)c.scrollIntoView();close()}
+$("#menu").onclick=()=>open("all");$("#saved").onclick=()=>open("saved");$("#close").onclick=close;
+$("#tAll").onclick=()=>open("all");$("#tSaved").onclick=()=>open("saved");
+$("#like").onclick=()=>{const k=saved.indexOf(cur);if(k>-1){saved.splice(k,1)}else{saved.unshift(cur);toast("Saved")}store();sync()};
+$("#share").onclick=async()=>{
+  const t="“"+Q[cur]+"” — Gavisms";
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){toast("Could not copy")}
+};
+batch();sync();
+</script>
+</body></html>
